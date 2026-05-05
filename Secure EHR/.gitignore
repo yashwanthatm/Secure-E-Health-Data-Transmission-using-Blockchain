@@ -1,0 +1,47 @@
+@"
+# Virtual Environments
+.venv/
+venv/
+env/
+
+# Python Cache
+__pycache__/
+*.pyc
+*.pyo
+
+# IDE
+.vscode/
+.idea/
+
+# Medical Data (EHR)
+*.pdf
+*.docx
+*.doc
+Uploads/
+uploads/
+media/
+patient_data/
+
+# Environment Variables
+.env
+*.key
+*.pem
+
+# Logs & Temp
+*.log
+*.tmp
+*.cache
+logs/
+temp/
+
+# Database
+*.db
+*.sqlite
+
+# OS Files
+Thumbs.db
+Desktop.ini
+.DS_Store
+"@ | Out-File -FilePath ".gitignore" -Encoding utf8
+
+code .gitignore

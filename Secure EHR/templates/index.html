@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure EHR</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/bootstrap.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css">
+    <link rel="icon" type="image/vnd.microsoft.icon" href="{{ url_for('static', filename='favicon.ico') }}">
+    <style>
+        body {
+            background-color: #0d1117;
+            color: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow-x: hidden;
+        }
+        .navbar {
+            background: rgba(15, 23, 42, 0.96);
+            backdrop-filter: blur(12px);
+        }
+        .navbar-brand {
+            letter-spacing: 1px;
+        }
+        .hero {
+            position: relative;
+            min-height: 92vh;
+            display: flex;
+            align-items: center;
+            background: linear-gradient(135deg, rgba(32, 35, 42, 0.96), rgba(0, 54, 128, 0.9)), url('{{ url_for('static', filename='images/home.jpg') }}') center/cover no-repeat;
+        }
+        .hero-overlay {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(13, 17, 23, 0.55), rgba(13, 17, 23, 0.95));
+            z-index: 1;
+        }
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            max-width: 900px;
+            margin-left: 4rem;
+        }
+        .hero-title {
+            font-size: clamp(2.8rem, 4vw, 4.6rem);
+            line-height: 1.05;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+        .hero-subtitle {
+            font-size: 1.15rem;
+            color: #c6d0df;
+            max-width: 720px;
+            margin-top: 1.3rem;
+            line-height: 1.8;
+        }
+        .hero-buttons .btn {
+            min-width: 150px;
+            padding: 0.95rem 1.75rem;
+            border-radius: 999px;
+            font-weight: 600;
+        }
+        .hero-buttons .btn-primary {
+            background: #2563eb;
+            border: none;
+            box-shadow: 0 20px 40px rgba(37, 99, 235, 0.24);
+        }
+        .hero-buttons .btn-outline-light {
+            border-color: rgba(248, 249, 250, 0.65);
+        }
+        .feature-card {
+            background: rgba(15, 23, 42, 0.92);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 24px;
+            padding: 2rem;
+            transition: transform 0.25s ease, border-color 0.25s ease;
+        }
+        .feature-card:hover {
+            transform: translateY(-6px);
+            border-color: rgba(37, 99, 235, 0.5);
+        }
+        .feature-icon {
+            color: #60a5fa;
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+        .feature-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+        }
+        .feature-text {
+            color: #c6d0df;
+            line-height: 1.8;
+        }
+        .section {
+            padding: 5rem 0;
+        }
+        .section-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+        .section-description {
+            color: #94a3b8;
+            max-width: 760px;
+            line-height: 1.8;
+        }
+        .footer {
+            padding: 2rem 0;
+            background: #06080f;
+            color: #94a3b8;
+        }
+        .footer a {
+            color: #94a3b8;
+            text-decoration: none;
+        }
+        @media (max-width: 991px) {
+            .hero-content {
+                margin-left: 1rem;
+                margin-right: 1rem;
+            }
+            .hero {
+                min-height: 80vh;
+            }
+            .feature-card {
+                margin-bottom: 1.5rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+        <div class="container-fluid px-5">
+            <a class="navbar-brand d-flex align-items-center" href="/">
+                <i class="fa-solid fa-shield-halved me-2"></i> Secure EHR</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu" aria-controls="navMenu" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navMenu">
+                <ul class="navbar-nav ms-auto align-items-lg-center gap-3">
+                    <li class="nav-item"><a class="nav-link text-light" href="#features">Features</a></li>
+                    <li class="nav-item"><a class="nav-link text-light" href="#security">Security</a></li>
+                    <li class="nav-item"><a class="nav-link text-light" href="#contact">Contact</a></li>
+                    <li class="nav-item"><a class="btn btn-outline-light rounded-pill px-4" href="login">Login</a></li>
+                    <li class="nav-item"><a class="btn btn-primary rounded-pill px-4" href="register">Register</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-overlay"></div>
+        <div class="container hero-content">
+            <p class="text-uppercase text-info fw-bold mb-3">Enterprise Healthcare Security</p>
+            <h1 class="hero-title">Future-ready EHR with advanced access control and compliance.</h1>
+            <p class="hero-subtitle">Secure patient records, manage user approvals, track activity, and protect sensitive data with modern authentication and audit reporting.</p>
+            <div class="hero-buttons mt-4 d-flex flex-wrap gap-3">
+                <a class="btn btn-primary" href="register">Get Started</a>
+                <a class="btn btn-outline-light" href="login">Sign In</a>
+            </div>
+        </div>
+    </section>
+
+    <main>
+        <section class="section" id="features">
+            <div class="container px-5">
+                <div class="text-center mb-5">
+                    <h2 class="section-title">Powerful features for secure healthcare workflows</h2>
+                    <p class="section-description mx-auto">From admin oversight to encrypted access and intelligent logging, Secure EHR gives your team the tools needed for modern clinical operations.</p>
+                </div>
+                <div class="row g-4">
+                    <div class="col-lg-4">
+                        <div class="feature-card">
+                            <div class="feature-icon"><i class="fa-solid fa-lock"></i></div>
+                            <h3 class="feature-title">Secure Access Management</h3>
+                            <p class="feature-text">Approve users, manage roles, and control file access with centralized admin workflows.</p>
+                        </div>
+                    </div>
+                    <div class="col-lg-4">
+                        <div class="feature-card">
+                            <div class="feature-icon"><i class="fa-solid fa-file-signature"></i></div>
+                            <h3 class="feature-title">Audit Trail & Reporting</h3>
+                            <p class="feature-text">Record every login, upload, request, and decision with searchable logs for compliance and review.</p>
+                        </div>
+                    </div>
+                    <div class="col-lg-4">
+                        <div class="feature-card">
+                            <div class="feature-icon"><i class="fa-solid fa-fingerprint"></i></div>
+                            <h3 class="feature-title">Two-Factor Authentication</h3>
+                            <p class="feature-text">Add an extra layer of protection with email-based 2FA for user sign-ins.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section bg-dark" id="security">
+            <div class="container px-5">
+                <div class="row align-items-center gx-5">
+                    <div class="col-lg-6 mb-4 mb-lg-0">
+                        <div class="p-4" style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 24px;">
+                            <h2 class="section-title">Next-level protection designed for healthcare data</h2>
+                            <p class="section-description">Secure EHR is built for responsible record management, with encrypted workflows, strong authentication, and user-specific permissions.</p>
+                            <ul class="list-unstyled mt-4" style="color: #c6d0df;">
+                                <li class="mb-3"><i class="fa-solid fa-check text-info me-2"></i> Role-based access control for admin and users</li>
+                                <li class="mb-3"><i class="fa-solid fa-check text-info me-2"></i> File request approval flows and secure downloads</li>
+                                <li class="mb-3"><i class="fa-solid fa-check text-info me-2"></i> Audit logging for all critical actions</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="p-4" style="background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 24px; min-height: 350px; display: flex; align-items: center; justify-content: center;">
+                            <img src="{{ url_for('static', filename='images/home.jpg') }}" alt="Secure Health" class="img-fluid rounded-4" style="max-height: 360px; object-fit: cover;">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section" id="contact">
+            <div class="container px-5">
+                <div class="text-center mb-5">
+                    <h2 class="section-title">Ready to level up your healthcare system?</h2>
+                    <p class="section-description mx-auto">Start using Secure EHR today to protect sensitive patient records with modern security, real-time audit tracking, and intelligent user control.</p>
+                </div>
+                <div class="d-flex flex-column flex-sm-row justify-content-center gap-3">
+                    <a class="btn btn-primary btn-lg rounded-pill px-5" href="register">Create Account</a>
+                    <a class="btn btn-outline-light btn-lg rounded-pill px-5" href="login">Explore System</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer text-center">
+        <div class="container px-5">
+            <p class="mb-2">&copy; 2026 Secure EHR. Built for secure patient record management.</p>
+            <p class="mb-0"><a href="#features">Features</a> · <a href="#security">Security</a> · <a href="#contact">Contact</a></p>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/jquery.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/bootstrap.js') }}"></script>
+</body>
+
+</html>

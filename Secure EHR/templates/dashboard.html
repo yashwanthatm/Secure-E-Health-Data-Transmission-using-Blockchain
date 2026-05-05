@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/bootstrap.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        body {
+            background: linear-gradient(180deg, #eef2ff 0%, #f8fafc 45%, #fff 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .navbar {
+            background: linear-gradient(90deg, #4338ca, #22d3ee);
+        }
+        .navbar a,
+        .navbar h3 {
+            color: white;
+        }
+        .card-custom {
+            border: none;
+            border-radius: 20px;
+            box-shadow: 0 18px 45px rgba(34, 60, 80, 0.12);
+        }
+        .card-header-custom {
+            background: linear-gradient(135deg, #ec4899, #8b5cf6);
+            color: white;
+            border-radius: 16px 16px 0 0;
+            padding: 16px;
+        }
+        .stat-number {
+            font-size: 2.4rem;
+            font-weight: 700;
+            color: #111827;
+        }
+        .stat-label {
+            color: #475569;
+            font-size: 0.95rem;
+        }
+        .small-card {
+            background: linear-gradient(180deg, #ffffff, #eef2ff);
+            border-radius: 20px;
+            padding: 26px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(99, 102, 241, 0.18);
+        }
+        .chart-card {
+            background: linear-gradient(180deg, #ffffff, #f8fafc);
+            border-radius: 20px;
+            padding: 26px;
+            margin-bottom: 24px;
+            border: 1px solid rgba(59, 130, 246, 0.18);
+        }
+        .table-card {
+            background: linear-gradient(180deg, #ffffff, #fffbeb);
+            border-radius: 20px;
+            padding: 26px;
+            margin-bottom: 24px;
+            border: 1px solid rgba(251, 191, 36, 0.18);
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            color: white;
+        }
+        .bg-success-soft { background: #d1fae5; color: #047857; }
+        .bg-warning-soft { background: #fef3c7; color: #92400e; }
+        .bg-danger-soft { background: #fee2e2; color: #b91c1c; }
+        .bg-info-soft { background: #dbeafe; color: #1d4ed8; }
+        .small-text {
+            color: #6b7280;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar py-3">
+        <div class="container d-flex justify-content-between align-items-center">
+            <h3 class="mb-0">Secure EHR Admin</h3>
+            <div>
+                <a href="{{ url_for('manageusers') }}" class="me-3 text-white">Manage Users</a>
+                <a href="{{ url_for('files') }}" class="me-3 text-white">Files</a>
+                <a href="{{ url_for('reports') }}" class="me-3 text-white">Reports</a>
+                <a href="{{ url_for('activity_logs') }}" class="me-3 text-white">Activity Logs</a>
+                <a href="{{ url_for('logout') }}" class="text-white">Logout</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h1 class="mb-1">📊 Advanced Analytics Dashboard</h1>
+                <p class="small-text mb-0">Summary of platform activity, file usage, and risk signals.</p>
+            </div>
+            <div>
+                <a href="{{ url_for('manageusers') }}" class="btn btn-primary me-2">Manage Users</a>
+                <a href="{{ url_for('activity_logs') }}" class="btn btn-outline-secondary">Activity Logs</a>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-3">
+                <div class="small-card">
+                    <div class="stat-number">{{ stats['total_users'] }}</div>
+                    <div class="stat-label">Total Users</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="small-card" style="background: linear-gradient(135deg, #fdf2f8, #f5f3ff);">
+                    <div class="stat-number">{{ stats['approved_users'] }}</div>
+                    <div class="stat-label">Approved Users</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="small-card" style="background: linear-gradient(135deg, #ecfdf5, #d1fae5);">
+                    <div class="stat-number">{{ stats['total_files'] }}</div>
+                    <div class="stat-label">Total Files</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="small-card" style="background: linear-gradient(135deg, #fef3c7, #fde68a);">
+                    <div class="stat-number">{{ stats['pending_requests'] }}</div>
+                    <div class="stat-label">Pending Access Requests</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4 mt-2">
+            <div class="col-md-4">
+                <div class="small-card" style="background: linear-gradient(135deg, #f0fdf4, #dcfce7);">
+                    <div class="stat-number">{{ stats['integrity_pass_rate'] }}%</div>
+                    <div class="stat-label">File Integrity Pass Rate</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="small-card" style="background: linear-gradient(135deg, #eff6ff, #e0f2fe);">
+                    <div class="stat-number">{{ stats['security_risk_score'] }}</div>
+                    <div class="stat-label">Security Risk Score</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="chart-card" style="background: linear-gradient(135deg, #fff7ed, #ffedd5); padding: 20px;">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div>
+                            <h5 class="mb-1">Integrity Issue Breakdown</h5>
+                            <p class="small-text mb-0">Verified vs issue count</p>
+                        </div>
+                    </div>
+                    <canvas id="integrityHealthChart" style="height: 240px;"></canvas>
+                    <div class="mt-4">
+                        <h6 class="mb-3">Latest Integrity Alerts</h6>
+                        {% if stats['integrity_alerts'] %}
+                        <ul class="list-group">
+                            {% for alert in stats['integrity_alerts'] %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <span>{{ alert['uid'] }}</span>
+                                <span class="badge bg-danger rounded-pill">{{ alert['reason'] }}</span>
+                            </li>
+                            {% endfor %}
+                        </ul>
+                        {% else %}
+                        <div class="text-muted">No integrity issues detected.</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <div class="chart-card" style="background: linear-gradient(135deg, #eef2ff, #e0f2fe);">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div>
+                            <h5 class="mb-1">Uploads Trend (7d)</h5>
+                            <p class="small-text mb-0">Daily file uploads during the past week.</p>
+                        </div>
+                    </div>
+                    <canvas id="uploadsTrendChart"></canvas>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="chart-card" style="background: linear-gradient(135deg, #f0fdf4, #dcfce7);">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div>
+                            <h5 class="mb-1">Requests Trend (7d)</h5>
+                            <p class="small-text mb-0">Daily file request volume over the last 7 days.</p>
+                        </div>
+                    </div>
+                    <canvas id="requestsTrendChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <div class="chart-card">
+                    <h5 class="mb-3">Request Status Breakdown</h5>
+                    <canvas id="requestStatusChart"></canvas>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="table-card">
+                    <h5 class="mb-3">Top Requested Documents</h5>
+                    <table class="table table-borderless align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Document</th>
+                                <th class="text-end">Requests</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for doc in stats['top_documents'] %}
+                            <tr>
+                                <td>{{ doc['filename'] or 'Unknown' }}</td>
+                                <td class="text-end">{{ doc['requests'] }}</td>
+                            </tr>
+                            {% endfor %}
+                            {% if stats['top_documents']|length == 0 %}
+                            <tr>
+                                <td colspan="2" class="text-center text-muted">No document requests yet.</td>
+                            </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <div class="table-card">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <div>
+                            <h5 class="mb-1">Recent Audit Activity</h5>
+                            <p class="small-text mb-0">Latest actions across the platform.</p>
+                        </div>
+                        <span class="badge bg-info-soft">Last 5 events</span>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-borderless align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>User</th>
+                                    <th>Action</th>
+                                    <th>Description</th>
+                                    <th class="text-end">Time</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for log in stats['recent_logs'] %}
+                                <tr>
+                                    <td>{{ log['user'] }}</td>
+                                    <td>{{ log['action'] }}</td>
+                                    <td>{{ log['description'] }}</td>
+                                    <td class="text-end small-text">{{ log['timestamp'] }}</td>
+                                </tr>
+                                {% endfor %}
+                                {% if stats['recent_logs']|length == 0 %}
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted">No recent audit logs available.</td>
+                                </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="chart-card">
+                    <h5 class="mb-3">Audit Activity This Week</h5>
+                    <div class="mb-3">
+                        {% for entry in stats['audit_activity'] %}
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>{{ entry['action'] }}</span>
+                            <strong>{{ entry['count'] }}</strong>
+                        </div>
+                        {% endfor %}
+                        {% if stats['audit_activity']|length == 0 %}
+                        <div class="text-muted">No audit events in the last week.</div>
+                        {% endif %}
+                    </div>
+                    <canvas id="auditActivityChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="{{ url_for('static', filename='js/bootstrap.js') }}"></script>
+    <script>
+        const uploadLabels = {{ stats['uploads_trend'] | map(attribute='date') | list | tojson | safe }};
+        const uploadValues = {{ stats['uploads_trend'] | map(attribute='count') | list | tojson | safe }};
+        const requestLabels = {{ stats['requests_trend'] | map(attribute='date') | list | tojson | safe }};
+        const requestValues = {{ stats['requests_trend'] | map(attribute='count') | list | tojson | safe }};
+        const requestStatusLabels = {{ stats['request_status'] | map(attribute='status') | list | tojson | safe }};
+        const requestStatusValues = {{ stats['request_status'] | map(attribute='count') | list | tojson | safe }};
+        const auditActivityLabels = {{ stats['audit_activity'] | map(attribute='action') | list | tojson | safe }};
+        const auditActivityValues = {{ stats['audit_activity'] | map(attribute='count') | list | tojson | safe }};
+
+        new Chart(document.getElementById('uploadsTrendChart'), {
+            type: 'line',
+            data: {
+                labels: uploadLabels,
+                datasets: [{
+                    label: 'Uploads',
+                    data: uploadValues,
+                    borderColor: '#2563eb',
+                    backgroundColor: 'rgba(59, 130, 246, 0.15)',
+                    fill: true,
+                    tension: 0.35,
+                    pointRadius: 4,
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    x: { grid: { display: false } },
+                    y: { beginAtZero: true }
+                }
+            }
+        });
+
+        new Chart(document.getElementById('requestsTrendChart'), {
+            type: 'line',
+            data: {
+                labels: requestLabels,
+                datasets: [{
+                    label: 'Requests',
+                    data: requestValues,
+                    borderColor: '#10b981',
+                    backgroundColor: 'rgba(16, 185, 129, 0.15)',
+                    fill: true,
+                    tension: 0.35,
+                    pointRadius: 4,
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    x: { grid: { display: false } },
+                    y: { beginAtZero: true }
+                }
+            }
+        });
+
+        new Chart(document.getElementById('requestStatusChart'), {
+            type: 'doughnut',
+            data: {
+                labels: requestStatusLabels,
+                datasets: [{
+                    data: requestStatusValues,
+                    backgroundColor: ['#3b82f6', '#f59e0b', '#ef4444', '#10b981'],
+                    hoverOffset: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { position: 'bottom' }
+                }
+            }
+        });
+
+        const integrityLabels = ['Verified', 'Issues'];
+        const integrityValues = [{{ stats['integrity_verified'] }}, {{ stats['integrity_issues'] }}];
+        new Chart(document.getElementById('integrityHealthChart'), {
+            type: 'doughnut',
+            data: {
+                labels: integrityLabels,
+                datasets: [{
+                    data: integrityValues,
+                    backgroundColor: ['#10b981', '#ef4444'],
+                    hoverOffset: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { position: 'bottom' }
+                }
+            }
+        });
+
+        new Chart(document.getElementById('auditActivityChart'), {
+            type: 'bar',
+            data: {
+                labels: auditActivityLabels,
+                datasets: [{
+                    label: 'Actions',
+                    data: auditActivityValues,
+                    backgroundColor: '#6366f1'
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    x: { grid: { display: false } },
+                    y: { beginAtZero: true }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document Analysis - Secure EHR</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/bootstrap.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.1.1/css/all.min.css">
+    <link rel="icon" type="image/vnd.microsoft.icon" href="{{ url_for('static', filename='favicon.ico') }}">
+    <style>
+        .analysis-card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .entity-tag {
+            display: inline-block;
+            background: #007bff;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 4px;
+            margin: 2px;
+            font-size: 0.8em;
+        }
+        .confidence-badge {
+            background: #28a745;
+            color: white;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.8em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container mt-5">
+        <div class="row">
+            <div class="col-12">
+                <h2 class="mb-4">
+                    <i class="fas fa-brain"></i> AI Document Analysis
+                    <small class="text-muted">File ID: {{ uid }}</small>
+                </h2>
+
+                <!-- Summary Card -->
+                <div class="analysis-card">
+                    <h4><i class="fas fa-chart-line"></i> Analysis Summary</h4>
+                    <div class="confidence-badge">
+                        Confidence: {{ "%.1f"|format(analysis.confidence * 100) }}%
+                    </div>
+                    <p class="mt-3">{{ summary|replace('\n', '<br>')|safe }}</p>
+                </div>
+
+                <!-- Document Type -->
+                <div class="analysis-card">
+                    <h4><i class="fas fa-file-alt"></i> Document Classification</h4>
+                    <p><strong>Type:</strong> {{ analysis.document_type }}</p>
+                    <p><strong>Text Length:</strong> {{ analysis.extracted_text|length }} characters</p>
+                </div>
+
+                <!-- Extracted Text -->
+                {% if analysis.extracted_text %}
+                <div class="analysis-card">
+                    <h4><i class="fas fa-quote-left"></i> Extracted Text</h4>
+                    <div class="bg-white p-3 rounded" style="max-height: 300px; overflow-y: auto;">
+                        <pre style="white-space: pre-wrap; font-family: inherit;">{{ analysis.extracted_text }}</pre>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Named Entities -->
+                {% if analysis.entities %}
+                <div class="analysis-card">
+                    <h4><i class="fas fa-tags"></i> Named Entities ({{ analysis.entities|length }})</h4>
+                    <div>
+                        {% for entity in analysis.entities %}
+                        <span class="entity-tag" title="{{ entity.start }}-{{ entity.end }}">
+                            {{ entity.text }} <small>({{ entity.label }})</small>
+                        </span>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Medical Entities -->
+                {% if analysis.medical_entities %}
+                <div class="analysis-card">
+                    <h4><i class="fas fa-stethoscope"></i> Medical Entities ({{ analysis.medical_entities|length }})</h4>
+                    <div>
+                        {% for entity in analysis.medical_entities %}
+                        <span class="entity-tag" style="background: #dc3545;">
+                            {{ entity.word }} <small>({{ entity.entity_group }})</small>
+                        </span>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Raw Analysis Data (for debugging) -->
+                <div class="analysis-card">
+                    <h4><i class="fas fa-code"></i> Raw Analysis Data</h4>
+                    <details>
+                        <summary>Click to expand</summary>
+                        <pre class="bg-white p-3 rounded mt-2" style="max-height: 400px; overflow-y: auto;">{{ analysis|tojson(indent=2) }}</pre>
+                    </details>
+                </div>
+
+                <div class="mt-4">
+                    <a href="{{ url_for('managefiles') }}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Back to Files
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/jquery.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/bootstrap.js') }}"></script>
+</body>
+</html>

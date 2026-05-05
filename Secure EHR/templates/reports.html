@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Reports - Secure EHR</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/bootstrap.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        body {
+            background-color: #f8fafc;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #111827;
+        }
+        .navbar {
+            background: linear-gradient(90deg, #4338ca, #22d3ee);
+        }
+        .navbar a {
+            color: white;
+            text-decoration: none;
+        }
+        .card-custom {
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(15, 23, 42, 0.08);
+            border: none;
+        }
+        .header-note {
+            color: #475569;
+        }
+        .stat-number {
+            font-size: 2.2rem;
+            font-weight: 700;
+        }
+        .table-card {
+            border-radius: 20px;
+            background: white;
+            box-shadow: 0 20px 40px rgba(15, 23, 42, 0.08);
+            padding: 24px;
+        }
+        .badge-status {
+            padding: 0.45rem 0.75rem;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark py-3">
+        <div class="container-fluid px-5">
+            <a class="navbar-brand" href="{{ url_for('dashboard') }}">Secure EHR Admin</a>
+            <div class="collapse navbar-collapse" id="navMenu">
+                <ul class="navbar-nav ms-auto align-items-center gap-3">
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('dashboard') }}">Dashboard</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('manageusers') }}">Manage Users</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('files') }}">Files</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('activity_logs') }}">Activity Logs</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ url_for('logout') }}">Logout</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container py-5">
+        <div class="mb-5">
+            <h1 class="mb-2">Reports & Integrity Dashboard</h1>
+            <p class="header-note">A dedicated admin view with compliance metrics, risk signals, and file integrity health.</p>
+        </div>
+
+        <div class="row g-4 mb-4">
+            <div class="col-md-3">
+                <div class="card card-custom p-4">
+                    <div class="stat-number">{{ stats['total_users'] }}</div>
+                    <div class="text-muted">Total Users</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card card-custom p-4">
+                    <div class="stat-number">{{ stats['approved_users'] }}</div>
+                    <div class="text-muted">Approved Users</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card card-custom p-4">
+                    <div class="stat-number">{{ stats['total_files'] }}</div>
+                    <div class="text-muted">Total Files</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card card-custom p-4">
+                    <div class="stat-number">{{ stats['recent_uploads'] }}</div>
+                    <div class="text-muted">Uploads Last 7 Days</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-4">
+            <div class="col-md-4">
+                <div class="card card-custom p-4">
+                    <div class="stat-number">{{ stats['active_requesters'] }}</div>
+                    <div class="text-muted">Active Requesters</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card card-custom p-4">
+                    <div class="stat-number">{{ stats['failed_logins'] }}</div>
+                    <div class="text-muted">Failed Logins (7d)</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card card-custom p-4">
+                    <div class="stat-number">{{ stats['integrity_pass_rate'] }}%</div>
+                    <div class="text-muted">File Integrity Pass Rate</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4 mb-4">
+            <div class="col-lg-6">
+                <div class="card card-custom p-4">
+                    <h5>Security Risk Score</h5>
+                    <p class="mb-3 text-muted">A simple risk index based on failed login attempts and file integrity issues.</p>
+                    <div class="display-6 fw-bold">{{ stats['security_risk_score'] }}</div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="card card-custom p-4">
+                    <h5>Integrity Status</h5>
+                    <p class="mb-3 text-muted">Verified files versus integrity issues across the repository.</p>
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <div class="stat-number">{{ stats['integrity_verified'] }}</div>
+                            <div class="text-muted">Verified files</div>
+                        </div>
+                        <div>
+                            <div class="stat-number text-danger">{{ stats['integrity_issues'] }}</div>
+                            <div class="text-muted">Integrity issues</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <div class="table-card">
+                    <h5 class="mb-4">Top Requested Documents</h5>
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Document</th>
+                                <th>Requests</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for doc in stats['top_documents'] %}
+                            <tr>
+                                <td>{{ doc['filename'] or 'Unknown' }}</td>
+                                <td>{{ doc['requests'] }}</td>
+                            </tr>
+                            {% endfor %}
+                            {% if stats['top_documents']|length == 0 %}
+                            <tr>
+                                <td colspan="2" class="text-muted">No requests found.</td>
+                            </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="table-card">
+                    <h5 class="mb-4">Latest Integrity Alerts</h5>
+                    {% if stats['integrity_alerts'] %}
+                    <ul class="list-group">
+                        {% for alert in stats['integrity_alerts'] %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <span>{{ alert['uid'] }}</span>
+                            <span class="badge badge-status bg-danger text-white">{{ alert['reason'] }}</span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    {% else %}
+                    <div class="text-muted">No integrity alerts detected.</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
